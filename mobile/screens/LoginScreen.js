@@ -15,13 +15,35 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState("");
   const passwordInputRef = useRef(null);
 
-  const login = () => {
+  const login = async () => {
     if (!mobile || !password) {
       Alert.alert("Error", "Please enter mobile and password");
       return;
     }
 
-    navigation.navigate("SelectSchool");
+    try {
+      const response = await fetch("http://192.168.1.3:3000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          mobile,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        navigation.navigate("SelectSchool");
+      } else {
+        Alert.alert("Login Failed", data.message);
+      }
+    } catch (err) {
+      console.log(err);
+      Alert.alert("Error", "Cannot connect to server");
+    }
   };
 
   return (
@@ -29,10 +51,13 @@ export default function LoginScreen({ navigation }) {
       <View style={styles.page}>
         <View style={styles.card}>
           <Text style={styles.title}>Sign In</Text>
-          <Text style={styles.subtitle}>Enter your phone no and password</Text>
+          <Text style={styles.subtitle}>
+            Enter your phone no and password
+          </Text>
 
           <View style={styles.mobileInputWrap}>
-            <Text style={styles.phoneIcon}>[]</Text>
+            <Text style={styles.phoneIcon}>📱</Text>
+
             <TextInput
               placeholder="Enter phone number"
               placeholderTextColor="#6d6f8d"
@@ -49,10 +74,12 @@ export default function LoginScreen({ navigation }) {
           >
             {[0, 1, 2, 3, 4, 5].map((index) => {
               const char = password[index] || "";
-              const maskedChar = char ? "•" : "";
+
               return (
                 <View key={index} style={styles.passcodeBox}>
-                  <Text style={styles.passcodeChar}>{maskedChar}</Text>
+                  <Text style={styles.passcodeChar}>
+                    {char ? "•" : ""}
+                  </Text>
                 </View>
               );
             })}
@@ -80,8 +107,10 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.footerWrap}>
           <Text style={styles.agreementText}>
             By continuing, you agree to our{"\n"}
-            <Text style={styles.linkText}>Terms of Service</Text> and <Text style={styles.linkText}>Privacy Policy</Text>.
+            <Text style={styles.linkText}>Terms of Service</Text> and{" "}
+            <Text style={styles.linkText}>Privacy Policy</Text>.
           </Text>
+
           <Text style={styles.brandText}>TUTOX</Text>
         </View>
       </View>
@@ -134,8 +163,7 @@ const styles = StyleSheet.create({
   phoneIcon: {
     color: "#4e5275",
     marginRight: 8,
-    fontSize: 10,
-    fontWeight: "700",
+    fontSize: 14,
   },
   mobileInput: {
     flex: 1,
